@@ -224,3 +224,207 @@
     transform: translateY(2px);
 }
 
+.solid-success {
+    height:var(--control-h);
+    padding: 0 var(--space-3);
+    border-radius: 0;
+    border: 2px solid #4ade80;
+    background-color: var(--sucess);
+    color: var(--text-inverse);
+    box-shadow: var(--bevel-up);
+    font-family: var(--font-pixel);
+    transition: background-color 80ms linear, border-color 80ms linear;
+}
+
+.solid-success:hover:not(:disabled) {
+    background-color: var(--sucess-hover);
+    border-color: #86efac;
+}
+
+.solid-success:active:not(:disabled) {
+    box-shadow: var(--bevel-down);
+    transform: translateY(2px);
+}
+
+.solid-warn {
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border-radius: 0;
+  border: 2px solid var(--warn-border);
+  background-color: var(--warn-bg);
+  color: var(--warn-text);
+  box-shadow: var(--bevel-up);
+  font-family: var(--font-pixel);
+  transition: filter 80ms linear;
+}
+
+.solid-warn:hover:not(:disabled) {
+  filter: brightness(1.14);
+}
+
+.solid-warn:active:not(:disabled) {
+  box-shadow: var(--bevel-down);
+  transform: translateY(2px);
+}
+
+.solid-danger {
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border-radius: 0;
+  border: 2px solid var(--danger-border);
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  box-shadow: var(--bevel-up);
+  font-family: var(--font-pixel);
+  transition: filter 80ms linear;
+}
+
+.solid-danger:hover:not(:disabled) {
+  filter: brightness(1.14);
+}
+
+.solid-danger:active:not(:disabled) {
+  box-shadow: var(--bevel-down);
+  transform: translateY(2px);
+}
+
+.pixel-card:hover {
+    background-color: var(--bg-control);
+    border-color: var(--accent);
+}
+
+.pixel-card:active {
+    box-shadow: var(--bevel-down);
+    transform: translateY(2px);
+}
+
+.pixel-card-done {
+  border-radius: 0;
+  border: 2px solid #22e584;
+  background-color: #142b20;
+  box-shadow: var(--bevel-up);
+  transition: background-color 80ms linear, border-color 80ms linear;
+}
+
+.pixel-card-done:hover {
+  background-color: #1b3b2c;
+  border-color: #4ade80;
+}
+
+.pixel-card-done:active {
+  box-shadow: var(--bevel-down);
+  transform: translateY(2px);
+}
+
+.modal-backdrop {
+    background-color: #000000b3;
+}
+
+.solid-modal {
+    background-color: var(--bg-panel);
+    border: 2px solid var(--border-pixel);
+    border-radius: 0;
+    box-shadow: var(--bevel-panel), 6px 6px 0 #090b10;
+    padding: 24px;
+    max-width: 440px;
+}
+
+.mono-code {
+    font-family: var(--font-pixel);
+    font-variant-numeric: tabular-nums;
+}
+
+.share-code-raw {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.pixel-canvas,
+.pixel-sprite {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixel-canvas {
+    touch-action: none;
+    display: block;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.home-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-app);
+}
+
+.home-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 280px;
+}
+
+.home-btn {
+  width: 280px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 0;
+  border: 2px solid var(--border-pixel);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  box-shadow: var(--bevel-up);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 80ms linear, border-color 80ms linear;
+}
+
+.home-btn.primary {
+  background: var(--accent);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.home-btn:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--border-strong);
+}
+
+.home-btn.primary:hover {
+  background: var(--accent-hover);
+  border-color: #93c5fd;
+}
+
+.home-btn:active {
+  box-shadow: var(--bevel-down);
+  transform: translateY(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solid-ctrl,
+  .solid-ctrl-icon,
+  .solid-accent,
+  .solid-success,
+  .solid-warn,
+  .solid-danger,
+  .pixel-card,
+  .pixel-card-done,
+  .home-btn {
+    transition: none;
+    transform: none !important;
+  }
+}
