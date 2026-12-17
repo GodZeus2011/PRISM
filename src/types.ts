@@ -1,4 +1,4 @@
-export type Dir = 0 | 1 | 2 | 3; // 0N, 1E, 2S, 3W
+export type Dir = 0 | 1 | 2 | 3; // 0N 1E 2S 3W
 
 export type BeamColor = 'R' | 'G' | 'B' | 'C' | 'M' | 'Y' | 'W';
 
@@ -41,4 +41,52 @@ export interface LevelData {
   width: number;
   height: number;
   cells: Cell[];
+}
+
+export interface BeamSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  dir: Dir;
+  color: BeamColor;
+}
+
+export interface BeamSpark {
+  x: number;
+  y: number;
+  color: BeamColor;
+}
+
+export interface ReceiverHit {
+  target: BeamColor;
+  received: BeamColor | null;
+  satisfied: boolean;
+}
+
+export interface GateState {
+  active: boolean;
+  outputColor: BeamColor | null;
+}
+
+export interface TraceResult {
+  segments: BeamSegment[];
+  sparks: BeamSpark[];
+  receiverHits: Record<string, ReceiverHit>;
+  gateStates: Record<string, GateState>;
+  solved: boolean;
+  truncated: boolean;
+}
+
+export type AppMode = 'play' | 'create' | 'test';
+
+export type EditorTool = PieceType | 'lock' | 'erase';
+
+export const MIN_ZOOM = 0.4;
+export const MAX_ZOOM = 4.0;
+
+export interface CameraState {
+  cx: number; 
+  cy: number; 
+  zoom: number;
 }
