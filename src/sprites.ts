@@ -58,7 +58,7 @@ function buildMirrorSlash(): HTMLCanvasElement {
     return canvas
 }
 
-function buildOneWayBir0(): HTMLCanvasElement {
+function buildOneWayDir0(): HTMLCanvasElement {
     const { canvas, ctx } = makeBuffer();
     for (let i = 0; i < 16; i++) {
         const x = 4 + i;
@@ -126,4 +126,136 @@ export interface SpriteSheet {
     fibers: Record<string, HTMLCanvasElement>;
     trophyFrames: HTMLCanvasElement[];
     toolUrls: Record<PieceType, string>;
+}
+
+let cachedSheet: SpriteSheet | null = null;
+
+export function buildSpriteSheet(): SpriteSheet {
+    if (cachedSheet) return cachedSheet;
+
+    const floor = buildFloorTile();
+    const wall = buildWallSprite();
+    const padlock = buildPadlockSprite();
+
+    const emitters: Record<string, HTMLCanvasElement> = {};
+    for (const color of ['W', 'R', 'G', 'B'] as const) {
+        const east = buildEmitterEast(color);
+        emitters[`${color}:0`] = rotateSpriteCW(east, 3);
+        emitters[`${color}:0`] = east;
+        emitters[`${color}:0`] = rotateSpriteCW(east, 1);
+        emitters[`${color}:0`] = rotateSpriteCW(east, 2);
+    }
+
+    const mirrorSlash = buildMirrorSlash();
+    const mirrors: [HTMLCanvasElement, HTMLCanvasElement] = [mirrorSlash, flipSpriteH(mirrorSlash)];
+
+    const ow0 = buildOneWayDir0();
+    const oneWays = [ow0, rotateSpriteCW(ow0, 1), rotateSpriteCW(ow0, 2), rotateSpriteCW(ow0, 3)];
+
+    const splitSlash = buildSplitterSlash();
+    const splitters: [HTMLCanvasElement, HTMLCanvasElement] = [splitSlash, flipSpriteH(splitSlash)];
+
+    const prismEast = buildPrismEast();
+    const prisms = [
+        rotateSpriteCW(prismEast, 3),
+        prismEast,
+        rotateSpriteCW(prismEast, 1),
+        rotateSpriteCW(prismEast, 2),
+    ];
+
+    const filters: Record<string, HTMLCanvasElement> = {};
+    for (const color of ['R', 'G', 'B'] as const) filters[color] = buildFilterSprite(color);
+
+    const channels: PortalChannel[] = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const portals = {} as Record<PortalChannel, HTMLCanvasElement[]>;
+    for (const ch of channels) portals[ch] = [0, 1, 2, 3].map((f) => buildPortalSprite(ch, f));
+
+    const receivers: Record<string, HTMLCanvasElement> = {};
+    for (const color of ['W', 'R', 'G', 'B', 'C', 'M', 'Y'] as const) {
+        receivers[`${color}:0`] = buildReceiverSprite(color, false);
+        receivers[`${color}:1`] = buildReceiverSprite(color, true);
+    }
+
+    const gates: Record<string, HTMLCanvasElement> = {};
+    const gateTypes = ['gate_and', 'gate_or', 'gate_not', 'gate_xor'] as const;
+    for (const gt of gateTypes) {
+        for (const d of [0, 1, 2, 3] as Dir[]) {
+            gates[`${gt}:${d}:0`] = buildGateSprite(gt, d, false, 'W');
+            for (const col of ['W', 'R', 'G', 'B', 'C', 'M', 'Y'] as BeamColor[]) {
+                gates[`${gt}:${d}:1:${col}`] = buildGateSprite(gt, d, true, col);
+            }
+        }
+    }
+
+    const fibers: Record<string, HTMLCanvasElement> = {
+        'straight:0': buildFiberSprite('straight', 0),
+        'straight:1': buildFiberSprite('straight', 1),
+        'corner:0': buildFiberSprite('corner', 0),
+        'corner:1': buildFiberSprite('corner', 1),
+        'corner:2': buildFiberSprite('corner', 2),
+        'corner:3': buildFiberSprite('corner', 3),
+    };
+
+    const trophyFrames = [0, 1, 2, 3].map((f) => buildTrophyEmblem(f));
+    const voidIcon = buildVoidIcon();
+
+    const toolUrls: Record<PieceType, string> = {
+        emitter: emitters['W:1'].toDataURL(),
+        mirror: mirrors[0].toDataURL(),
+        one_way: oneWays[0].toDataURL(),
+        splitter: splitters[0].toDataURL(),
+        prism: prisms[1].toDataURL(),
+        filter: filters['R'].toDataURL(),
+        gate_and: gates['gate_and:1:1:G'].toDataURL(),
+        gate_or: gates['gate_or:1:1:C'].toDataURL(),
+        gate_not: gates['gate_not:1:1:R'].toDataURL(),
+        gate_xor: gates['gate_xor:1:1:Y'].toDataURL(),
+        portal: portals.A[0].toDataURL(),
+        fiber: fibers['corner:0'].toDataURL(),
+        receiver: receivers['W:1'].toDataURL(),
+        wall: wall.toDataURL(),
+        void: voidIcon.toDataURL(),
+    };
+
+    cachedSheet = {
+        floor, wall, padlock, emitters, mirrors, oneWays, splitters, prisms, filters, portals, receivers, gates, fibers, trophyFrames, toolUrls,};
+    return cachedSheet;
+}
+
+export function getCellSprite(
+    sheet: SpriteSheet,
+    cell: Cell,
+    satisfied: boolean,
+    gateActive: boolean,
+    gateColor: BeamColor | null,
+    animFrame: number
+    ): HTMLCanvasElement | null {
+    switch (cell.type) {
+        case 'void': return null;
+        case 'wall': return sheet.wall;
+        case 'emitter': return sheet.emitters[`${cell.color}:${cell.dir}`] ?? sheet.emitters['W:1'];
+        case 'mirror': return sheet.mirrors[cell.dir % 2];
+        case 'one_way': return sheet.oneWays[cell.dir % 4];
+        case 'splitter': return sheet.splitters[cell.dir % 2];
+        case 'prism': return sheet.prisms[cell.dir % 4];
+        case 'filter': return sheet.filters[cell.color] ?? sheet.filters.R;
+        case 'portal': return sheet.portals[cell.pairId ?? 'A'][animFrame % 4];
+        case 'fiber': {
+            const v = cell.variant === 'straight' ? 'straight' : 'corner';
+            const d = v === 'straight' ? cell.dir % 2 : cell.dir % 4;
+            return sheet.fibers[`${v}:${d}`];
+        }
+        case 'gate_and':
+        case 'gate_or':
+        case 'gate_not':
+        case 'gate_xor': {
+            if (gateActive) {
+                return sheet.gates[`${cell.type}:${cell.dir}:1:${gateColor ?? 'W'}`]
+                ?? sheet.gates[`${cell.type}:${cell.dir}:0`];
+            }
+            return sheet.gates[`${cell.type}:${cell.dir}:0`];
+        }
+        case 'receiver':
+            return sheet.receivers[`${cell.color}:${satisfied ? 1 : 0}`] ?? sheet.receivers['W:0'];
+    }
 }
