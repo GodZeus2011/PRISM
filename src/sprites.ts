@@ -141,9 +141,9 @@ export function buildSpriteSheet(): SpriteSheet {
     for (const color of ['W', 'R', 'G', 'B'] as const) {
         const east = buildEmitterEast(color);
         emitters[`${color}:0`] = rotateSpriteCW(east, 3);
-        emitters[`${color}:0`] = east;
-        emitters[`${color}:0`] = rotateSpriteCW(east, 1);
-        emitters[`${color}:0`] = rotateSpriteCW(east, 2);
+        emitters[`${color}:1`] = east;
+        emitters[`${color}:2`] = rotateSpriteCW(east, 1);
+        emitters[`${color}:3`] = rotateSpriteCW(east, 2);
     }
 
     const mirrorSlash = buildMirrorSlash();
