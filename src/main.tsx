@@ -1,20 +1,31 @@
 import "./index.css"
 import { getCellSprite, buildSpriteSheet } from "./sprites";
 import { PieceType, Dir, BeamColor, Cell } from "./types";
+import { renderBoard } from "./renderer";
+import { drawMiniMap } from "./minimap";
+import { renderHomeHero } from "./homeHero";
 
-const root = document.getElementById("root")!;
 document.documentElement.style.overflow = "auto";
 document.body.style.overflow = "auto";
+
+const root = document.getElementById("root")!;
 root.innerHTML = "";
 root.style.background = "#0b0f19";
 root.style.color = "#e2e8f0";
 root.style.padding = "24px";
 root.style.fontFamily = "monospace";
+root.style.maxWidth = "960px";
+root.style.margin = "0 auto";
 
 const title = document.createElement("h2");
 title.textContent = "PRISM";
-title.style.marginBottom = "16px";
+title.style.marginBottom = "20px";
 root.appendChild(title);
+
+const spriteHeading = document.createElement("h3");
+spriteHeading.textContent = "1. Sprite Sheet (24×24 @ 4×)";
+spriteHeading.style.margin = "16px 0 10px";
+root.appendChild(spriteHeading);
 
 const grid = document.createElement("div");
 grid.style.display = "grid";
@@ -79,3 +90,30 @@ for (const item of pieces) {
     grid.appendChild(card);
 }
 
+const heroHeading = document.createElement("h3");
+heroHeading.textContent = "2. Home Hero Canvas";
+heroHeading.style.margin = "28px 0 10px";
+root.appendChild(heroHeading)
+
+const heroCanvas = document.createElement("canvas");
+heroCanvas.width = 640;
+heroCanvas.height = 240;
+heroCanvas.style.width = "100%";
+heroCanvas.style.maxWidth = "640px";
+heroCanvas.style.border = "1px solid #26314a";
+heroCanvas.style.background = "#090d16";
+heroCanvas.style.imageRendering = "pixelated";
+root.appendChild(heroCanvas);
+
+const heroCtx = heroCanvas.getContext("2d")!;
+const startTime = performance.now();
+
+function animateHero(now: number) {
+  renderHomeHero(heroCtx, heroCanvas.width, heroCanvas.height, now - startTime, 1, true);
+  requestAnimationFrame(animateHero);
+}
+
+requestAnimationFrame(animateHero);
+
+void renderBoard;
+void drawMiniMap;
