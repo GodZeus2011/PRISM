@@ -96,8 +96,8 @@ heroHeading.style.margin = "28px 0 10px";
 root.appendChild(heroHeading)
 
 const heroCanvas = document.createElement("canvas");
-heroCanvas.width = 640;
-heroCanvas.height = 240;
+heroCanvas.width = 1000;
+heroCanvas.height = 1000;
 heroCanvas.style.width = "100%";
 heroCanvas.style.maxWidth = "640px";
 heroCanvas.style.border = "1px solid #26314a";
@@ -109,7 +109,8 @@ const heroCtx = heroCanvas.getContext("2d")!;
 const startTime = performance.now();
 
 function animateHero(now: number) {
-  renderHomeHero(heroCtx, heroCanvas.width, heroCanvas.height, now - startTime, 1, true);
+  const elapsed = Math.max(0, now - startTime);
+  renderHomeHero(heroCtx, heroCanvas.width, heroCanvas.height, elapsed, 1, true);
   requestAnimationFrame(animateHero);
 }
 

@@ -1,7 +1,6 @@
 import { buildSpriteSheet } from './sprites';
 import { makeBuffer, px, TILE_PX } from './spritePrimitives';
-import type { BeamColor, Grid } from './types';
-import { FunctionSquareIcon } from 'lucide-react';
+import type { BeamColor } from './types';
 
 interface LoopWavelength {
     id: 'W' | 'C' | 'M' | 'Y';
@@ -305,6 +304,13 @@ export function renderHomeHero(
     drawTileSprite(sheet.mirrors[1], right, top);
     drawTileSprite(sheet.mirrors[1], left, bot);
     drawTileSprite(sheet.mirrors[0], right, bot);
+
+    console.log({
+        mirror0: sheet.mirrors[0],
+        mirror1: sheet.mirrors[1],
+        portalA: sheet.portals.A[animFrame],
+        portalB: sheet.portals.B[animFrame],
+    });
 
     drawTileSprite(sheet.portals.A[animFrame], right, midY);
     drawTileSprite(sheet.portals.B[animFrame], left, midY);
