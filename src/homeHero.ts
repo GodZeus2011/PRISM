@@ -159,7 +159,7 @@ export function renderHomeHero(
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
-    timesMs: number,
+    timeMs: number,
     speedMult: number,
     showGrid: boolean
 ): void {
@@ -179,5 +179,160 @@ export function renderHomeHero(
     const gridOriginX = Math.floor((w - totalCols * tilePx) / 2);
     const gridOriginY = Math.floor((h - totalRows * tilePx) / 2);
 
-    
+    if (showGrid) {
+        ctx.globalAlpha = 0.45;
+        for (let r = 0; r < totalRows; r++) {
+            const ty = gridOriginY + r * tilePx;
+            for (let c = 0; c < totalCols; c++) {
+                const tx = gridOriginX + c * tilePx;
+                ctx.drawImage(sheet.floor, tx, ty, tilePx, tilePx);
+            }
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    const centerCol = Math.floor(totalCols / 2);
+    const centerRow = Math.floor(totalRows / 2);
+    const maxHalfCols = Math.max(3, Math.floor((w / tilePx - 1) / 2));
+    const maxHalfRows = Math.max(4, Math.floor((h / tilePx - 1) / 2));
+
+    const desiredHalfCols = scale === 3 ? 5 : 6;
+    const desiredHalfRows = scale === 3 ? 4 : 5;
+    const halfCols = Math.min(maxHalfCols, Math.max(3, desiredHalfCols));
+    const halfRows = Math.min(maxHalfRows, Math.max(4, desiredHalfRows));
+
+    const left = centerCol - halfCols;
+    const right = centerCol + halfCols;
+    const top = centerRow - halfRows;
+    const bot = centerRow + halfRows;
+    const midX = centerCol;
+    const midY = centerRow;
+
+    const tileTopLeft = (col: number, row: number) => ({
+        x: gridOriginX + col * tilePx,
+        y: gridOriginY + row * tilePx,
+    });
+    const tileCenter = (col: number, row: number) => ({
+        x: gridOriginX + col * tilePx + Math.floor(tilePx / 2),
+        y: gridOriginY + row * tilePx + Math.floor(tilePx / 2),
+    });
+
+    const rawLegs: Array<{ from: GridPoint; to: GridPoint; portalEntry?: 'A'; portalExit?: 'B' }> = [
+        { from: { col: midX, row: top }, to: { col: right, row: top } },
+        { from: { col: right, row: top }, to: { col: right, row: midY }, portalEntry: 'A' },
+        { from: { col: left, row: midY }, to: { col: left, row: bot }, portalExit: 'B' },
+        { from: { col: left, row: bot }, to: { col: right, row: bot } },
+        { from: { col: right, row: bot }, to: { col: right, row: midY }, portalEntry: 'A' },
+        { from: { col: left, row: midY }, to: { col: left, row: top }, portalExit: 'B' },
+        { from: { col: left, row: top }, to: { col: left + 1, row: top } },
+    ];
+
+    let totalDist = 0;
+    const segments: OrthoSegment[] = rawLegs.map((leg) => {
+        const lenTiles = Math.abs(leg.to.col - leg.from.col) + Math.abs(leg.to.row - leg.from.row);
+        const seg: OrthoSegment = {
+            ...leg,
+            lenTiles,
+            startDist: totalDist,
+            endDist: totalDist + lenTiles,
+        };
+        totalDist += lenTiles;
+        return seg;
+    });
+
+    const recColL = left + 1;
+    const recColR = right - 1;
+    const receivers = [
+        { col: recColR, row: top, triggerDist: recColR - midX },
+        { col: recColL, row: bot, triggerDist: segments[3].startDist + 1 },
+        { col: recColR, row: bot, triggerDist: segments[3].endDist - 1 },
+        { col: recColL, row: top, triggerDist: segments[6].endDist },
+    ];
+
+    const loopDurationMs = 5200 / Math.max(0.5, speedMult);
+    const cycleFloat = timeMs / loopDurationMs;
+    const wlIndex = Math.floor(cycleFloat) % WAVELENGTHS.length;
+    const phase = cycleFloat - Math.floor(cycleFloat); 
+    const wl = WAVELENGTHS[wlIndex];
+
+    const isResetGap = phase > 0.94;
+    const travelProgress = isResetGap ? 0 : Math.min(1, phase / 0.72);
+    const headDist = travelProgress * totalDist;
+    const pulsePx = Math.floor(timeMs * 0.1 * speedMult);
+    const animFrame = Math.floor((timeMs * speedMult) / 220) % 4;
+
+    const drawGuide = (p1: GridPoint, p2: GridPoint) => {
+        const a = tileCenter(p1.col, p1.row);
+        const b = tileCenter(p2.col, p2.row);
+        ctx.fillStyle = '#141923';
+        if (a.y === b.y) {
+            ctx.fillRect(Math.min(a.x, b.x), a.y - 2, Math.abs(b.x - a.x), 4);
+        } else {
+            ctx.fillRect(a.x - 2, Math.min(a.y, b.y), 4, Math.abs(b.y - a.y));
+        }
+    };
+    for (const seg of segments) drawGuide(seg.from, seg.to);
+
+    let portalBurstIntensity = 0;
+    if (!isResetGap && headDist > 0) {
+        for (const seg of segments) {
+            if (headDist <= seg.startDist) break;
+            const frac = Math.min(1, (headDist - seg.startDist) / Math.max(1, seg.lenTiles));
+            const a = tileCenter(seg.from.col, seg.from.row);
+            const b = tileCenter(seg.to.col, seg.to.row);
+            const curX = Math.round(a.x + (b.x - a.x) * frac);
+            const curY = Math.round(a.y + (b.y - a.y) * frac);
+            drawOrthoBeam(ctx, a.x, a.y, curX, curY, wl, scale, pulsePx);
+
+            if (seg.portalEntry === 'A') {
+                const delta = Math.abs(headDist - seg.endDist);
+                if (delta < 1.6) {
+                    portalBurstIntensity = Math.max(portalBurstIntensity, 1 - delta / 1.6);
+                }
+            }
+        }
+        if (phase >= 0.72) {
+            portalBurstIntensity = Math.max(portalBurstIntensity, animFrame % 2 === 0 ? 0.55 : 0.25);
+        }
+    }
+
+    const drawTileSprite = (sprite: HTMLCanvasElement, col: number, row: number) => {
+        const { x, y } = tileTopLeft(col, row);
+        ctx.drawImage(sprite, x, y, tilePx, tilePx);
+    };
+
+    drawTileSprite(sheet.mirrors[0], left, top);
+    drawTileSprite(sheet.mirrors[1], right, top);
+    drawTileSprite(sheet.mirrors[1], left, bot);
+    drawTileSprite(sheet.mirrors[0], right, bot);
+
+    drawTileSprite(sheet.portals.A[animFrame], right, midY);
+    drawTileSprite(sheet.portals.B[animFrame], left, midY);
+    const pATop = tileTopLeft(right, midY);
+    const pBTop = tileTopLeft(left, midY);
+    const badgePx = 9 * Math.max(1, Math.floor(scale));
+    ctx.drawImage(badges.A, pATop.x + tilePx - badgePx, pATop.y, badgePx, badgePx);
+    ctx.drawImage(badges.B, pBTop.x, pBTop.y, badgePx, badgePx);
+
+    for (const rec of receivers) {
+        const lit = !isResetGap && headDist >= rec.triggerDist - 0.15;
+        const spriteKey = `${wl.receiverColor}:${lit ? 1 : 0}`;
+        drawTileSprite(sheet.receivers[spriteKey] ?? sheet.receivers['W:0'], rec.col, rec.row);
+        if (lit) {
+            const sinceLit = headDist - rec.triggerDist;
+            if (sinceLit >= -0.15 && sinceLit < 1.4) {
+                const c = tileCenter(rec.col, rec.row);
+                drawPixelBurst(ctx, c.x, c.y, wl.spark, animFrame, 1 - Math.max(0, sinceLit) / 1.4);
+            }
+        }
+    }
+
+    drawTileSprite(emitters[wl.id], midX, top);
+
+    if (portalBurstIntensity > 0) {
+        const cA = tileCenter(right, midY);
+        const cB = tileCenter(left, midY);
+        drawPixelBurst(ctx, cA.x, cA.y, '#f59e0b', animFrame, portalBurstIntensity);
+        drawPixelBurst(ctx, cB.x, cB.y, '#00f0ff', (animFrame + 1) % 4, portalBurstIntensity);
+    }
 }   
