@@ -91,13 +91,13 @@ export function getCameraOrigin(viewW: number, viewH: number, camera: CameraStat
 export function screenToCell(
     localX: number,
     localY: number,
-    viewH: number,
     viewW: number,
+    viewH: number,
     camera: CameraState,
     grid: Grid
-): { r: number, c: number } | null {
-    const {width, height} = getGridDims(grid);
-    const {ox, oy, tilePx} = getCameraOrigin(viewW, viewH, camera);
+): { r: number; c: number } | null {
+    const { width, height } = getGridDims(grid);
+    const { ox, oy, tilePx } = getCameraOrigin(viewW, viewH, camera);
     const c = Math.floor((localX - ox) / tilePx);
     const r = Math.floor((localY - oy) / tilePx);
     if (r < 0 || r >= height || c < 0 || c >= width) return null;
