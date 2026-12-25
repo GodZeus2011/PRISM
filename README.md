@@ -1,31 +1,45 @@
 # PRISM
 
-A grid-based optical puzzle game and level editor built with React, TypeScript, and HTML5 Canvas. You rotate and place mirrors, splitters, prisms, filters, portals, fiber conduits, and logic gates (AND, OR, NOT, XOR) to route colored light beams into every receiver on the board.
+PRISM is a grid based optical puzzle game and level editor built with React, TypeScript, and HTML5 Canvas. Players place and rotate mirrors, splitters, prisms, filters, portals, fiber conduits, and logic gates to guide colored light beams into every receiver on the board. All graphics and sound effects are generated procedurally in the browser with no external image or audio files required.
 
-Everything is rendered procedurally onto a canvas with Web Audio sound effects—no external image or audio assets.
+Play the live site at https://godzeus2011.github.io/PRISM/
 
-**Live site:** https://godzeus2011.github.io/PRISM/
+## Overview
+
+The game runs completely in the browser as a static web application. In Play mode, you solve built in tutorial and campaign levels by clicking tiles to rotate them until every receiver is lit with the matching beam color. In Create mode, you can build your own stages on boards ranging from 12 by 12 up to 100 by 100 tiles, test them in place, and share them with other players through a link or a short text code.
 
 ## Features
 
-- **Campaign & Tutorial:** 15 tutorial stages and a chapter-based campaign roadmap with progress saved to `localStorage`.
-- **Level Creator:** Build boards on 12×12 up to 100×100 grids with drag-to-move, paint mode, long-press erase, and piece locking.
-- **Test-to-Share:** Custom stages unlock sharing once you solve them in Test mode. Levels serialize into the URL hash (`#...`) or a short copyable text code—no backend needed.
-- **Camera Controls:** Zoom (scroll/pinch or buttons), pan (Space+drag, middle/right-drag, two-finger scroll, or hand toggle), fit-to-board, and a clickable minimap.
-- **Optics & Logic:** Additive RGB color mixing, color filters, one-way glass, splitters, prisms, paired portals, fiber conduits, and AND/OR/NOT/XOR gates.
+* **Campaign and Tutorial:** Includes 15 tutorial stages and a chapter based campaign roadmap. Completion progress and user settings are saved automatically in browser local storage.
+* **Level Creator:** Supports custom board sizes, drag to move placement, continuous paint mode, piece locking, and quick erasing.
+* **Test to Share Workflow:** Sharing unlocks only after you solve your custom stage in Test mode. Levels encode directly into the URL hash or a copyable text string with no backend server required.
+* **Camera and Navigation:** Features zoom controls, smooth panning, a fit to board button, and an interactive minimap. Camera movement is clamped to the grid boundaries so you cannot scroll off the board.
+* **Optics and Logic Pieces:**
+  * Emitters that fire colored light beams in a chosen direction.
+  * Mirrors that reflect incoming beams at right angles.
+  * Splitters that pass a beam straight through while also reflecting a copy.
+  * One way glass that lets light pass from one side and reflects from the other.
+  * Prisms that separate white or combined beams into red, green, and blue channels.
+  * Color filters that allow only matching color channels to continue.
+  * Paired portals that teleport beams between matching channel tiles.
+  * Fiber conduits in straight and corner variants that guide light around tight paths.
+  * Logic gates including AND, OR, NOT, and XOR that evaluate incoming beam signals.
+  * Receivers that light up when hit by their required color.
 
 ## Controls
 
 | Action | Input |
-| --- | --- |
-| Rotate / interact with a tile | Left-click / tap |
-| Pan board | Drag empty space (Play mode), Space+drag, right/middle-drag, or two-finger scroll |
-| Zoom | Pinch / Ctrl+scroll, or `+` / `-` buttons |
-| Move piece (Create mode) | Drag an occupied tile |
-| Paint continuously (Create mode) | Toggle paintbrush mode and drag |
-| Erase tile (Create mode) | Right-click, long-press (420ms), or Erase tool |
+| :--- | :--- |
+| Rotate or interact with a tile | Left click or tap |
+| Pan the board | Drag empty space in Play mode, hold Space and drag, right drag, middle drag, or scroll with two fingers |
+| Zoom in and out | Pinch, hold Ctrl and scroll, or use the plus and minus buttons |
+| Move a piece in Create mode | Drag an occupied tile |
+| Paint continuously in Create mode | Turn on paint mode and drag across cells |
+| Erase a tile in Create mode | Right click, press and hold for 420 milliseconds, or select the Erase tool |
 
 ## Local Development
+
+Make sure Node.js and npm are installed on your machine. Clone the repository, install the dependencies, and start the development server.
 
 ```bash
 npm install
